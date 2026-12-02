@@ -105,7 +105,7 @@ template: |
   RUN sed -i "s|^## distro =.*|distro = \"arch\"|" /etc/containers/toolbox.conf
 
   RUN cd /tmp/dots \
-    && python themer/themer.py --config theme.conf --theme {{index .Environment "DEFAULT_THEME"}} \
+    && python themer.py --config theme.conf --theme {{index .Environment "DEFAULT_THEME"}} \
     && mkdir -p /etc/skel/.config \
     && mv {fish,ghostty,hypr,mako,tofi,waybar} /etc/skel/.config \
     && rm -rf /tmp/dots
