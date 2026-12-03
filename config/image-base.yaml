@@ -27,6 +27,7 @@ files:
   - { source: overlay/usr/lib/ostree/prepare-root.conf, dest: /usr/lib/ostree/ }
   - { source: overlay/etc/modprobe.d/disable-overlay-redirect-dir.conf, dest: /etc/modprobe.d }
   - { source: overlay/etc/fstab, dest: /etc }
+  - { source: overlay/usr/lib/tmpfiles.d/resolv.conf, dest: /usr/lib/tmpfiles.d }
 services:
   enable:
     - NetworkManager
