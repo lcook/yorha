@@ -392,25 +392,14 @@ func (m *Manager) DeployImage() {
 		}
 	)
 
-	kargFile := fmt.Sprintf("/etc/%s/kargs", DefaultStateroot)
+	kargsDir := KargsDirectory
 	if !Environment() {
-		kargFile = path.Join(m.SysTree, "usr", kargFile)
+		kargsDir = filepath.Join(m.SysTree, "usr", KargsDirectory)
 	}
 
-	if _, err := os.Stat(kargFile); err == nil {
-		log.Infof("Applying kernel parameters from %s", kargFile)
+	args, _ := KernelArguments(kargsDir)
 
-		file, _ := os.Open(kargFile)
-
-		scanner := bufio.NewScanner(file)
-		scanner.Split(bufio.ScanLines)
-
-		for scanner.Scan() {
-			kargs = append(kargs, fmt.Sprintf("--karg=%s", scanner.Text()))
-		}
-
-		file.Close()
-	}
+	kargs = append(kargs, args...)
 
 	cmd = append(cmd, kargs...)
 	cmd = append(cmd, "--os="+DefaultStateroot)

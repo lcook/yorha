@@ -1,0 +1,17 @@
+# Reduce boot logging and keep systemd status output minimal
+- "quiet"
+- "loglevel=3"
+- "systemd.show_status=auto"
+- "rd.udev.log_level=3"
+# Disable the NMI watchdog and watchdog drivers
+- "nmi_watchdog=0"
+- "nowatchdog"
+# Blacklist common AMD/Intel hardware watchdog modules
+- "modprobe.blacklist=iTCO_wdt,sp5100_tco"
+# Use the proprietary NVIDIA DRM driver instead of Nouveau
+- "modprobe.blacklist=nouveau"
+- "rd.driver.blacklist=nouveau"
+- "nvidia-drm.modeset=1"
+- "nvidia-drm.fbdev=1"
+# Add additional kernel parameters below this line, for example:
+#- "example=1"

@@ -10,13 +10,6 @@ template: |
   FROM {{.Depends}}
 
   RUN { \
-    echo "modprobe.blacklist=nouveau"; \
-    echo "rd.driver.blacklist=nouveau"; \
-    echo "nvidia-drm.modeset=1"; \
-    echo "nvidia-drm.fbdev=1"; \
-  } >> /etc/yorha/kargs
-
-  RUN { \
     echo "NVD_BACKEND=direct"; \
     echo "LIBVA_DRIVER_NAME=nvidia"; \
     echo "__GLX_VENDOR_LIBRARY_NAME=nvidia"; \
