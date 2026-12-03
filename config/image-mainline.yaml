@@ -7,6 +7,7 @@ packages:
   - fish
   - sudo
   - vim
+  - tmux
   - inetutils
   - openssh
   - man-pages
