@@ -5,13 +5,11 @@ package ostree
 // Copyright (c) Lewis Cook <hi@lcook.net>
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
