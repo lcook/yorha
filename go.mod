@@ -8,7 +8,7 @@ require (
 	go.podman.io/buildah v1.46.1
 	go.podman.io/image/v5 v5.42.1
 	go.podman.io/podman/v6 v6.2.1
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
