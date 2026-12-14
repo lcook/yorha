@@ -22,6 +22,7 @@ packages:
   - pipewire-alsa
   - pipewire-audio
   - pipewire-pulse
+  - gst-libav
   - bluez
   - bluez-utils
   - ly
