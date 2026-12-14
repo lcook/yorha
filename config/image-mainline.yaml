@@ -29,7 +29,6 @@ packages:
   - xdg-desktop-portal-gtk
   - xdg-desktop-portal-hyprland
   - nwg-displays
-  - zram-generator
   - hyprland
   - hyprlock
   - hyprpaper

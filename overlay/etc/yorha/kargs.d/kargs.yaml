@@ -13,5 +13,7 @@
 - "rd.driver.blacklist=nouveau"
 - "nvidia-drm.modeset=1"
 - "nvidia-drm.fbdev=1"
+# Enable zswap
+- "zswap.enabled=1"
 # Add additional kernel parameters below this line, for example:
 #- "example=1"
