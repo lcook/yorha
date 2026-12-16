@@ -1,8 +1,8 @@
-package main
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package main
 
 import (
 	"flag"
@@ -50,27 +50,28 @@ func main() {
 			}
 		}
 	} else {
-		color.Blue("Running operations in dry-mode, no changes will be made")
+		color.Blue(
+			"Running operations in dry-mode, no changes will be made",
+		)
 		fmt.Println()
 	}
 
 	disks, err := disk.GetDisks()
 	if err != nil {
-		log.Errorf("Unable to enumerate storage devices: %s", err.Error())
+		log.Errorf(
+			"Unable to enumerate storage devices: %s",
+			err.Error(),
+		)
 	}
 
 	if len(disks) == 0 {
 		log.Error("No compatible storage devices detected")
 	}
 
-	idx := slices.IndexFunc(
+	idx := max(slices.IndexFunc(
 		disks,
 		func(d disk.DiskEntry) bool { return d.State == "live" },
-	)
-
-	if idx < 0 {
-		idx = 0
-	}
+	), 0)
 
 	var (
 		inst *installer.Installer
@@ -115,7 +116,10 @@ func main() {
 			continue
 		}
 
-		selected = log.Inputf("Confirm selected disk '%s' [y/N] ", dev)
+		selected = log.Inputf(
+			"Confirm selected disk '%s' [y/N] ",
+			dev,
+		)
 
 		answer := strings.ToLower(selected)
 		if answer == "" || (answer != "y" && answer != "yes") {
@@ -123,7 +127,10 @@ func main() {
 			continue
 		}
 
-		log.Warnf("Warning: All data on '%s' will be permanently erased", dev)
+		log.Warnf(
+			"Warning: All data on '%s' will be permanently erased",
+			dev,
+		)
 
 		selected = log.Inputf(
 			"Continue with installation on '%s'? [y/N] ",
@@ -181,21 +188,28 @@ func main() {
 
 	go func() {
 		sc := make(chan os.Signal, 1)
-		signal.Notify(sc, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
+		signal.Notify(
+			sc,
+			os.Interrupt,
+			syscall.SIGINT,
+			syscall.SIGTERM,
+		)
 
 		switch <-sc {
 		case os.Interrupt, syscall.SIGINT, syscall.SIGTERM:
 			fmt.Println()
 			log.Warn("Installation aborted: exiting installer")
 
-			if err := unix.Unmount(
-				inst.Manager.SysRoot,
-				unix.MNT_DETACH,
-			); err == nil {
-				log.Infof(
-					"Unmounted sysroot directory: %s",
+			if !*dryrun {
+				if err := unix.Unmount(
 					inst.Manager.SysRoot,
-				)
+					unix.MNT_DETACH,
+				); err == nil {
+					log.Infof(
+						"Unmounted sysroot directory: %s",
+						inst.Manager.SysRoot,
+					)
+				}
 			}
 
 			os.Exit(0)

@@ -1,8 +1,8 @@
-package installer
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package installer
 
 import (
 	"fmt"
@@ -53,7 +53,10 @@ func (i *Installer) CreateLayout() {
 		i.Partitions.RootSize,
 	)
 	if err != nil {
-		log.Errorf("Failed to create partition layout: %s", err.Error())
+		log.Errorf(
+			"Failed to create partition layout: %s",
+			err.Error(),
+		)
 	}
 }
 

@@ -1,8 +1,8 @@
-package podman
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package podman
 
 import (
 	"context"
@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.podman.io/buildah/define"
 	"go.podman.io/image/v5/docker"
 	imageTypes "go.podman.io/image/v5/types"
 	"go.podman.io/podman/v6/pkg/bindings"
@@ -25,16 +24,18 @@ import (
 	"github.com/lcook/yorha/internal/util"
 )
 
-type ConnectionType int
-
 const (
 	RootfullContext ConnectionType = iota
 	RootlessContext
 )
 
-type PodmanClient struct {
-	ctx context.Context
-}
+type (
+	ConnectionType int
+
+	PodmanClient struct {
+		ctx context.Context
+	}
+)
 
 func NewClient(ct ConnectionType) (*PodmanClient, error) {
 	var socket string
@@ -59,7 +60,9 @@ func NewClient(ct ConnectionType) (*PodmanClient, error) {
 	return &PodmanClient{ctx: conn}, nil
 }
 
-func (p *PodmanClient) BuildContainer(container config.Container) error {
+func (p *PodmanClient) BuildContainer(
+	container config.Container,
+) error {
 	file, err := os.CreateTemp("", "")
 	if err != nil {
 		return err
@@ -74,10 +77,10 @@ func (p *PodmanClient) BuildContainer(container config.Container) error {
 	_, err = images.Build(
 		p.ctx,
 		[]string{file.Name()},
-		types.BuildOptions{BuildOptions: define.BuildOptions{
+		types.BuildOptions{
 			ContextDirectory: filepath.Dir("."),
 			Output:           container.Image,
-		}},
+		},
 	)
 	if err != nil {
 		return err
@@ -151,7 +154,7 @@ func (p *PodmanClient) HasLocalImage(image string) bool {
 			return false
 		}
 	} else {
-		image = image + ":latest"
+		image += ":latest"
 	}
 
 	var found bool

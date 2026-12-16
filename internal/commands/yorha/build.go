@@ -1,10 +1,10 @@
 //go:build !thin
 
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package cmd
 
 import (
 	"os"
@@ -38,7 +38,9 @@ var (
 				log.Error(err.Error())
 			}
 
-			config, err := config.FromFile[config.Container](configfile)
+			config, err := config.FromFile[config.Container](
+				configfile,
+			)
 			if err != nil {
 				log.Error(err.Error())
 			}
@@ -62,7 +64,7 @@ var (
 func init() {
 	buildCmd.Flags().
 		StringVarP(&configfile, "config", "c", "config-base.yaml", "Path to configuration file")
-	buildCmd.MarkFlagRequired("config")
+	_ = buildCmd.MarkFlagRequired("config")
 
 	rootCmd.AddCommand(buildCmd)
 }

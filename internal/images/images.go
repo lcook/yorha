@@ -1,10 +1,10 @@
-package images
-
-import "github.com/lcook/yorha/internal/device"
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package images
+
+import "github.com/lcook/yorha/internal/device"
 
 type Image struct {
 	Name        string

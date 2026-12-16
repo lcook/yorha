@@ -1,8 +1,8 @@
-package logger
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package logger
 
 import (
 	"bufio"
@@ -88,6 +88,7 @@ func Run(desc string, cmd []string, dryrun bool) error {
 	)
 
 	if !dryrun {
+		//nolint:gosec
 		execution := exec.Command(cmd[0], cmd[1:]...)
 
 		out, err := execution.CombinedOutput()
@@ -127,6 +128,11 @@ func Inputf(
 	return Input(fmt.Sprintf(format, args...))
 }
 
-func Runf(cmd []string, dryrun bool, format string, args ...any) error {
+func Runf(
+	cmd []string,
+	dryrun bool,
+	format string,
+	args ...any,
+) error {
 	return Run(fmt.Sprintf(format, args...), cmd, dryrun)
 }

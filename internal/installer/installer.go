@@ -1,10 +1,15 @@
-package installer
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
 
+package installer
+
 import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+
 	"golang.org/x/sys/unix"
 
 	"github.com/lcook/yorha/internal/disk"
@@ -13,18 +18,20 @@ import (
 	"github.com/lcook/yorha/internal/ostree"
 )
 
-type Partitions struct {
-	Boot     string
-	Root     string
-	Var      string
-	RootSize int
-}
+type (
+	Partitions struct {
+		Boot     string
+		Root     string
+		Var      string
+		RootSize int
+	}
 
-type Installer struct {
-	Target     disk.DiskEntry
-	Manager    *ostree.Manager
-	Partitions Partitions
-}
+	Installer struct {
+		Target     disk.DiskEntry
+		Manager    *ostree.Manager
+		Partitions Partitions
+	}
+)
 
 func New(
 	disk disk.DiskEntry,
@@ -69,7 +76,9 @@ func (i *Installer) StageTwo() {
 	i.Manager.CreateRootFilesystem()
 	i.Manager.CreateLayout()
 
-	log.Info("Phase two complete: OSTree repository setup and image staged")
+	log.Info(
+		"Phase two complete: OSTree repository setup and image staged",
+	)
 }
 
 func (i *Installer) StageThree() {
@@ -78,7 +87,10 @@ func (i *Installer) StageThree() {
 	i.InstallBootloader()
 
 	if !i.Manager.Dryrun {
-		if err := unix.Unmount(i.Manager.SysRoot, unix.MNT_DETACH); err != nil {
+		if err := unix.Unmount(
+			i.Manager.SysRoot,
+			unix.MNT_DETACH,
+		); err != nil {
 			log.Errorf("Failed to unmount sysroot: %s", err.Error())
 		}
 	}

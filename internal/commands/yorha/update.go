@@ -1,8 +1,8 @@
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package cmd
 
 import (
 	"os"

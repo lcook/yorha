@@ -1,10 +1,10 @@
 //go:build !thin
 
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package cmd
 
 import (
 	"fmt"
@@ -37,7 +37,7 @@ var (
 
 				configs := make(map[string]config.Container)
 
-				filepath.Walk(
+				_ = filepath.Walk(
 					configdir,
 					func(path string, info fs.FileInfo, err error) error {
 						if err != nil {
@@ -48,7 +48,9 @@ var (
 							return nil
 						}
 
-						c, err := config.FromFile[config.Container](path)
+						c, err := config.FromFile[config.Container](
+							path,
+						)
 						if err != nil {
 							log.Error(err.Error())
 						}
@@ -66,8 +68,18 @@ var (
 					)
 				}
 
-				writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-				fmt.Fprintln(writer, "Configuration\tImage\tDepends\tComment")
+				writer := tabwriter.NewWriter(
+					os.Stdout,
+					0,
+					0,
+					2,
+					' ',
+					0,
+				)
+				fmt.Fprintln(
+					writer,
+					"Configuration\tImage\tDepends\tComment",
+				)
 
 				for file, container := range configs {
 					fmt.Fprintf(
@@ -79,14 +91,16 @@ var (
 					)
 				}
 
-				writer.Flush()
+				_ = writer.Flush()
 			}
 
 			if configdir != "" {
 				configfile = filepath.Join(configdir, configfile)
 			}
 
-			config, err := config.FromFile[config.Container](configfile)
+			config, err := config.FromFile[config.Container](
+				configfile,
+			)
 			if err != nil {
 				log.Error(err.Error())
 			}
@@ -98,7 +112,7 @@ var (
 
 			defer func() {
 				if handle != os.Stdout {
-					handle.Close()
+					_ = handle.Close()
 				}
 			}()
 

@@ -1,14 +1,15 @@
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
 
+package cmd
+
 import (
 	"os"
 
-	"github.com/lcook/yorha/internal/ostree"
 	"github.com/spf13/cobra"
+
+	"github.com/lcook/yorha/internal/ostree"
 )
 
 var (
@@ -18,9 +19,11 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
-	SilenceUsage:      true,
-	Use:               "yorha",
+	CompletionOptions: cobra.CompletionOptions{
+		DisableDefaultCmd: true,
+	},
+	SilenceUsage: true,
+	Use:          "yorha",
 }
 
 func Execute() {

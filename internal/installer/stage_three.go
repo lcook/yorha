@@ -1,8 +1,8 @@
-package installer
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package installer
 
 import (
 	"fmt"
@@ -16,7 +16,7 @@ import (
 )
 
 func (i *Installer) InstallBootloader() {
-	log.Run(
+	_ = log.Run(
 		"Installing GRUB bootloader",
 		[]string{
 			"grub-install",
@@ -55,7 +55,7 @@ func (i *Installer) InstallBootloader() {
 
 	if !i.Manager.Dryrun {
 		for _, m := range matches {
-			os.RemoveAll(m)
+			_ = os.RemoveAll(m)
 		}
 
 		if err := unix.Mount(
@@ -71,7 +71,8 @@ func (i *Installer) InstallBootloader() {
 			)
 		}
 
-		os.MkdirAll(syspath+"/sysroot/ostree", 0o755)
+		//nolint:gosec
+		_ = os.MkdirAll(syspath+"/sysroot/ostree", 0o755)
 
 		if err := unix.Mount(
 			i.Manager.SysRoot+"/ostree",
@@ -103,7 +104,7 @@ func (i *Installer) InstallBootloader() {
 		}
 	}
 
-	log.Run(
+	_ = log.Run(
 		"Generating GRUB boot configuration",
 		[]string{
 			"chroot",
@@ -116,6 +117,6 @@ func (i *Installer) InstallBootloader() {
 	)
 
 	if !i.Manager.Dryrun {
-		os.RemoveAll(i.Manager.SysSetup)
+		_ = os.RemoveAll(i.Manager.SysSetup)
 	}
 }

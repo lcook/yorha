@@ -1,8 +1,8 @@
-package disk
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package disk
 
 import (
 	"fmt"
@@ -12,24 +12,37 @@ import (
 	"strings"
 )
 
-type state int
-
 const (
 	StateLive state = iota
 	StateRunning
 )
 
-type DiskEntry struct {
-	Name, Model, Path, State string
-	Size                     float64
-}
+type (
+	state int
+
+	DiskEntry struct {
+		Name  string
+		Model string
+		Path  string
+		State string
+		Size  float64
+	}
+)
 
 func (d DiskEntry) String() string {
-	return fmt.Sprintf("%s\t%s\t%s\t%.2fGiB", d.Path, d.Model, d.State, d.Size)
+	return fmt.Sprintf(
+		"%s\t%s\t%s\t%.2fGiB",
+		d.Path,
+		d.Model,
+		d.State,
+		d.Size,
+	)
 }
 
 func ReadSysBlockAttr(device, attr string) string {
-	data, err := os.ReadFile(filepath.Join("/sys/block", device, attr))
+	data, err := os.ReadFile(
+		filepath.Join("/sys/block", device, attr),
+	)
 	if err != nil {
 		return ""
 	}
@@ -57,7 +70,11 @@ func GetDisks() ([]DiskEntry, error) {
 			continue
 		}
 
-		size, _ := strconv.ParseUint(ReadSysBlockAttr(name, "size"), 0, 64)
+		size, _ := strconv.ParseUint(
+			ReadSysBlockAttr(name, "size"),
+			0,
+			64,
+		)
 		sector, _ := strconv.ParseUint(
 			ReadSysBlockAttr(name, "queue/hw_sector_size"),
 			0,

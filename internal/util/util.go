@@ -1,8 +1,8 @@
-package util
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package util
 
 import (
 	"fmt"
@@ -15,11 +15,14 @@ import (
 	"github.com/lcook/yorha/internal/config"
 )
 
-func GenerateContainerfile(handle io.Writer, container config.Container) error {
+func GenerateContainerfile(
+	handle io.Writer,
+	container config.Container,
+) error {
 	funcs := template.FuncMap{
 		"ServiceCommands": ServiceCommands,
 		"Packages":        Packages,
-		"Date":            func() time.Time { return time.Now() },
+		"Date":            time.Now,
 	}
 
 	return template.Must(template.New("t").Funcs(funcs).Parse(container.Template)).

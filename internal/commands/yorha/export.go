@@ -1,10 +1,10 @@
 //go:build !thin
 
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package cmd
 
 import (
 	"os"
@@ -39,7 +39,7 @@ var exportCmd = &cobra.Command{
 
 		defer func() {
 			if handle != os.Stdout {
-				handle.Close()
+				_ = handle.Close()
 			}
 		}()
 
@@ -51,11 +51,12 @@ var exportCmd = &cobra.Command{
 }
 
 func init() {
-	exportCmd.Flags().StringVarP(&image, "image", "i", "", "Image name")
+	exportCmd.Flags().
+		StringVarP(&image, "image", "i", "", "Image name")
 	exportCmd.Flags().StringVarP(&output, "output", "o", "", "Output")
 
-	exportCmd.MarkFlagRequired("image")
-	exportCmd.MarkFlagRequired("output")
+	_ = exportCmd.MarkFlagRequired("image")
+	_ = exportCmd.MarkFlagRequired("output")
 
 	rootCmd.AddCommand(exportCmd)
 }

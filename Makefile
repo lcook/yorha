@@ -50,7 +50,7 @@ update-dots:
 	git submodule update --remote --merge dots
 
 lint:
-	golangci-lint run --build-tags $(GO_TAGS)
+	golangci-lint run --fix --build-tags $(GO_TAGS) ./...
 
 clean:
 	rm -rfv $(PROGS) Containerfile* $(ARCHISO_OUT) $(ARCHISO_TMP)

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: BSD-2-Clause
+//
+// Copyright (c) Lewis Cook <hi@lcook.net>
+
 package device
 
 import (
@@ -7,22 +11,20 @@ import (
 	"strings"
 )
 
-// SPDX-License-Identifier: BSD-2-Clause
-//
-// Copyright (c) Lewis Cook <hi@lcook.net>
-
-type Device int
-
+//nolint:iotamixing
 const (
+	VendorIntel  = "0x8086"
+	VendorNVIDIA = "0x10de"
+
 	DeviceUnknown Device = iota
 	DeviceIntel
 	DeviceNVIDIA
-
-	VendorIntel  = "0x8086"
-	VendorNVIDIA = "0x10de"
 )
 
+type Device int
+
 func ToStr(dev Device) string {
+	//nolint:exhaustive
 	switch dev {
 	case DeviceIntel:
 		return "Intel"
@@ -53,7 +55,6 @@ func Detect() Device {
 		vendor, _ := os.ReadFile(
 			fmt.Sprintf("/sys/class/drm/%s/device/vendor", card),
 		)
-
 		switch strings.TrimSpace(string(vendor)) {
 		case VendorIntel:
 			devices = append(devices, DeviceIntel)

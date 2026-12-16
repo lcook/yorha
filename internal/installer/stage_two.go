@@ -1,8 +1,8 @@
-package installer
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package installer
 
 import (
 	"fmt"
@@ -10,14 +10,19 @@ import (
 	"path/filepath"
 	"regexp"
 
-	log "github.com/lcook/yorha/internal/logger"
 	"golang.org/x/sys/unix"
+
+	log "github.com/lcook/yorha/internal/logger"
 )
 
 func (i *Installer) CreateMounts() {
 	if !i.Manager.Dryrun {
 		if _, err := os.Stat(i.Manager.SysRoot); err != nil {
-			if err := os.MkdirAll(i.Manager.SysRoot, 0o755); err != nil {
+			//nolint:gosec
+			if err := os.MkdirAll(
+				i.Manager.SysRoot,
+				0o755,
+			); err != nil {
 				log.Errorf(
 					"Failed to create sysroot mount directory: %s",
 					err.Error(),
@@ -54,6 +59,7 @@ func (i *Installer) CreateMounts() {
 		}
 
 		if _, err := os.Stat(efiDir); err != nil {
+			//nolint:gosec
 			if err := os.MkdirAll(efiDir, 0o755); err != nil {
 				log.Errorf(
 					"Failed to create EFI system partition mount point: %s",
@@ -82,14 +88,17 @@ func (i *Installer) CreateMounts() {
 			uintptr(0),
 			"",
 		); err != nil {
-			log.Errorf("Unable to mount boot partition: %s", err.Error())
+			log.Errorf(
+				"Unable to mount boot partition: %s",
+				err.Error(),
+			)
 		}
 	}
 }
 
 func (i *Installer) CreateRepository() {
 	//nolint:goconst
-	log.Run(
+	_ = log.Run(
 		"Initializing OSTree filesystem layout",
 		[]string{
 			"ostree",
@@ -102,7 +111,7 @@ func (i *Installer) CreateRepository() {
 		i.Manager.Dryrun,
 	)
 
-	log.Run("Initializing OSTree stateroot", []string{
+	_ = log.Run("Initializing OSTree stateroot", []string{
 		"ostree",
 		"admin",
 		"stateroot-init",
@@ -110,14 +119,14 @@ func (i *Installer) CreateRepository() {
 		"yorha",
 	}, i.Manager.Dryrun)
 
-	log.Run("Initializing bare OSTree repository", []string{
+	_ = log.Run("Initializing bare OSTree repository", []string{
 		"ostree",
 		"init",
 		"--repo=/mnt/ostree/repo",
 		"--mode=bare",
 	}, i.Manager.Dryrun)
 
-	log.Run(
+	_ = log.Run(
 		"Enabling relative boot paths for BLS entries",
 		[]string{
 			"ostree",
@@ -134,7 +143,9 @@ func (i *Installer) CreateRepository() {
 func (i *Installer) PatchStorage() {
 	var (
 		storage      = "/usr/share/containers/storage.conf"
-		storageRegex = regexp.MustCompile(`(?m)^# (graphroot\s*=\s*).*$`)
+		storageRegex = regexp.MustCompile(
+			`(?m)^# (graphroot\s*=\s*).*$`,
+		)
 
 		containers      = "/usr/share/containers/containers.conf"
 		containersRegex = regexp.MustCompile(
@@ -162,6 +173,7 @@ func (i *Installer) PatchStorage() {
 			fmt.Sprintf(`$1"%s/container-tmp"`, i.Manager.SysSetup),
 		)
 
+		//nolint:gosec
 		err = os.WriteFile(storage, []byte(newContent), 0o644)
 		if err != nil {
 			log.Errorf(
@@ -180,7 +192,8 @@ func (i *Installer) PatchStorage() {
 	var newContent string
 
 	if !i.Manager.Dryrun {
-		os.MkdirAll(
+		//nolint:gosec
+		_ = os.MkdirAll(
 			filepath.Join(i.Manager.SysSetup, "container-storage"),
 			0o755,
 		)
@@ -202,6 +215,7 @@ func (i *Installer) PatchStorage() {
 			),
 		)
 
+		//nolint:gosec
 		err = os.WriteFile(containers, []byte(newContent), 0o644)
 		if err != nil {
 			log.Errorf(
@@ -218,6 +232,10 @@ func (i *Installer) PatchStorage() {
 	)
 
 	if !i.Manager.Dryrun {
-		os.MkdirAll(filepath.Join(i.Manager.SysSetup, "container-tmp"), 0o755)
+		//nolint:gosec
+		_ = os.MkdirAll(
+			filepath.Join(i.Manager.SysSetup, "container-tmp"),
+			0o755,
+		)
 	}
 }

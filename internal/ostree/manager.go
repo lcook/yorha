@@ -1,8 +1,8 @@
-package ostree
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package ostree
 
 import (
 	"encoding/json"
@@ -163,7 +163,10 @@ func (m *Manager) CreateRootFilesystem() {
 				remote.Digest.String(),
 				"sha256:",
 			) {
-				log.Errorf("Current image is up to date (%s)", inspect.ID[0:11])
+				log.Errorf(
+					"Current image is up to date (%s)",
+					inspect.ID[0:11],
+				)
 			}
 
 			log.Infof(
@@ -179,7 +182,9 @@ func (m *Manager) CreateRootFilesystem() {
 				)
 			}
 
-			if err := podman.RemoveLocalImage(inspect.ID); err != nil {
+			if err := podman.RemoveLocalImage(
+				inspect.ID,
+			); err != nil {
 				log.Errorf(
 					"Failed to remove previous image (%s): %s",
 					inspect.ID[0:11],
@@ -199,6 +204,7 @@ func (m *Manager) CreateRootFilesystem() {
 	var handle *os.File
 
 	if !m.Dryrun {
+		//nolint:gosec
 		if err := os.MkdirAll(m.SysTree, 0o755); err != nil {
 			log.Error(err.Error())
 		}
@@ -217,7 +223,7 @@ func (m *Manager) CreateRootFilesystem() {
 		}
 	}
 
-	log.Run("Extracting container root filesystem", []string{
+	_ = log.Run("Extracting container root filesystem", []string{
 		"tar",
 		"xf",
 		output,
@@ -236,36 +242,39 @@ func (m *Manager) CreateRootFilesystem() {
 
 func (m *Manager) CreateLayout() {
 	if !m.Dryrun {
-		os.Create(m.SysTree + "/etc/machine-id")
-
-		os.Rename(m.SysTree+"/etc", m.SysTree+"/usr/etc")
+		_, _ = os.Create(m.SysTree + "/etc/machine-id")
+		_ = os.Rename(m.SysTree+"/etc", m.SysTree+"/usr/etc")
 
 		for _, file := range []string{
 			m.SysTree + "/usr/etc/hostname",
 			m.SysTree + "/usr/etc/resolv.conf",
 		} {
-			if info, err := os.Stat(file); err == nil && info.Size() == 0 {
-				os.Remove(file)
+			if info, err := os.Stat(
+				file,
+			); err == nil &&
+				info.Size() == 0 {
+				_ = os.Remove(file)
 			}
 		}
 
-		os.RemoveAll(m.SysTree + "/home")
-		os.Symlink("/var/home", m.SysTree+"/home")
+		_ = os.RemoveAll(m.SysTree + "/home")
+		_ = os.Symlink("/var/home", m.SysTree+"/home")
 
-		os.RemoveAll(m.SysTree + "/mnt")
-		os.Symlink("/var/mnt", m.SysTree+"/mnt")
+		_ = os.RemoveAll(m.SysTree + "/mnt")
+		_ = os.Symlink("/var/mnt", m.SysTree+"/mnt")
 
-		os.RemoveAll(m.SysTree + "/root")
-		os.Symlink("/var/roothome", m.SysTree+"/root")
+		_ = os.RemoveAll(m.SysTree + "/root")
+		_ = os.Symlink("/var/roothome", m.SysTree+"/root")
 
-		os.RemoveAll(m.SysTree + "/srv")
-		os.Symlink("/var/srv", m.SysTree+"/srv")
+		_ = os.RemoveAll(m.SysTree + "/srv")
+		_ = os.Symlink("/var/srv", m.SysTree+"/srv")
 
-		os.MkdirAll(m.SysTree+"/sysroot", 0o755)
-		os.Symlink("/sysroot/ostree", m.SysTree+"/ostree")
+		//nolint:gosec
+		_ = os.MkdirAll(m.SysTree+"/sysroot", 0o755)
+		_ = os.Symlink("/sysroot/ostree", m.SysTree+"/ostree")
 
-		os.RemoveAll(m.SysTree + "/usr/local")
-		os.Symlink("/var/usrlocal", m.SysTree+"/usr/local")
+		_ = os.RemoveAll(m.SysTree + "/usr/local")
+		_ = os.Symlink("/var/usrlocal", m.SysTree+"/usr/local")
 	}
 
 	log.Infof(
@@ -276,30 +285,31 @@ func (m *Manager) CreateLayout() {
 	log.Info("Writing systemd-tmpfiles(8) configuration")
 
 	if !m.Dryrun {
-		os.WriteFile(
+		//nolint:gosec
+		_ = os.WriteFile(
 			m.SysTree+"/usr/lib/tmpfiles.d/ostree-0-integration.conf",
-			[]byte(`d /var/home 0755 root root -
-d /var/lib 0755 root root -
-d /var/log/journal 0755 root root -
-d /var/mnt 0755 root root -
-d /var/opt 0755 root root -
-d /var/roothome 0700 root root -
-d /var/srv 0755 root root -
-d /var/usrlocal 0755 root root -
-d /var/usrlocal/bin 0755 root root -
-d /var/usrlocal/etc 0755 root root -
-d /var/usrlocal/games 0755 root root -
-d /var/usrlocal/include 0755 root root -
-d /var/usrlocal/lib 0755 root root -
-d /var/usrlocal/man 0755 root root -
-d /var/usrlocal/sbin 0755 root root -
-d /var/usrlocal/share 0755 root root -
-d /var/usrlocal/src 0755 root root -
-d /run/media 0755 root root -`),
-			0o755,
+			[]byte(`d /var/home 0755 root -
+d /var/lib 0755 root -
+d /var/log/journal 0755 root -
+d /var/mnt 0755 root -
+d /var/opt 0755 root -
+d /var/roothome 0700 root -
+d /var/srv 0755 root -
+d /var/usrlocal 0755 root -
+d /var/usrlocal/bin 0755 root -
+d /var/usrlocal/etc 0755 root -
+d /var/usrlocal/games 0755 root -
+d /var/usrlocal/include 0755 root -
+d /var/usrlocal/lib 0755 root -
+d /var/usrlocal/man 0755 root -
+d /var/usrlocal/sbin 0755 root -
+d /var/usrlocal/share 0755 root -
+d /var/usrlocal/src 0755 root -
+d /run/media 0755 root `),
+			0o644,
 		)
 
-		os.Rename(
+		_ = os.Rename(
 			m.SysTree+"/var/lib/pacman",
 			m.SysTree+"/usr/lib/pacman",
 		)
@@ -315,7 +325,8 @@ d /run/media 0755 root root -`),
 			}
 		}
 
-		os.WriteFile(
+		//nolint:gosec
+		_ = os.WriteFile(
 			m.SysTree+"/usr/etc/pacman.conf",
 			[]byte(strings.Join(lines, "\n")),
 			0o644,
@@ -325,22 +336,22 @@ d /run/media 0755 root root -`),
 			filepath.Join(m.SysTree, "var", "*"),
 		)
 		for _, m := range matches {
-			os.RemoveAll(m)
+			_ = os.RemoveAll(m)
 		}
 	}
 
-	log.Run(
+	_ = log.Run(
 		"",
 		[]string{"chmod u-s", m.SysTree + "/usr/bin/newuidmap"},
 		m.Dryrun,
 	)
-	log.Run(
+	_ = log.Run(
 		"",
 		[]string{"chmod u-s", m.SysTree + "/usr/bin/newgidmap"},
 		m.Dryrun,
 	)
 
-	log.Run(
+	_ = log.Run(
 		"Restoring user namespace capability on newuidmap",
 		[]string{
 			"setcap",
@@ -350,7 +361,7 @@ d /run/media 0755 root root -`),
 		m.Dryrun,
 	)
 
-	log.Run(
+	_ = log.Run(
 		"Restoring group namespace capability on newgidmap",
 		[]string{
 			"setcap",
@@ -362,7 +373,7 @@ d /run/media 0755 root root -`),
 }
 
 func (m *Manager) DeployImage() {
-	log.Runf(
+	_ = log.Runf(
 		[]string{
 			"ostree",
 			"commit",
@@ -404,10 +415,10 @@ func (m *Manager) DeployImage() {
 	cmd = append(cmd, "--retain")
 	cmd = append(cmd, DefaultBranch)
 
-	log.Run("Deploying OSTree revision", cmd, m.Dryrun)
+	_ = log.Run("Deploying OSTree revision", cmd, m.Dryrun)
 
 	if Environment() {
-		log.Run("Updating boot configuration", []string{
+		_ = log.Run("Updating boot configuration", []string{
 			"grub-mkconfig",
 			"-o",
 			"/boot/efi/EFI/grub/grub.cfg",
@@ -422,12 +433,15 @@ func (m *Manager) PrintDeployments() {
 	}
 
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(writer, "\tIMAGE\tDEPLOYMENT\tVERSION\tCREATED\tSTATUS")
+	fmt.Fprintln(
+		writer,
+		"\tIMAGE\tDEPLOYMENT\tVERSION\tCREATED\tSTATUS",
+	)
 
 	for _, deployment := range deployments {
 		var status []string
 
-		switch true {
+		switch {
 		case deployment.Staged:
 			status = append(status, "staged")
 		case deployment.Pending:
@@ -453,10 +467,11 @@ func (m *Manager) PrintDeployments() {
 		)
 	}
 
-	writer.Flush()
+	_ = writer.Flush()
 }
 
 func (m *Manager) GetDeployments() ([]Deployment, error) {
+	//nolint:gosec
 	cmd := exec.Command(
 		"ostree",
 		"admin",
@@ -483,6 +498,7 @@ func (m *Manager) GetDeployments() ([]Deployment, error) {
 }
 
 func (m *Manager) SwitchDeployment(index int) error {
+	//nolint:gosec
 	_, err := exec.Command(
 		"ostree",
 		"admin",

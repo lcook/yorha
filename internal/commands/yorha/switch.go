@@ -1,8 +1,8 @@
-package cmd
-
 // SPDX-License-Identifier: BSD-2-Clause
 //
 // Copyright (c) Lewis Cook <hi@lcook.net>
+
+package cmd
 
 import (
 	"fmt"
@@ -62,7 +62,10 @@ var switchCmd = &cobra.Command{
 
 		err = otree.SwitchDeployment(index)
 		if err != nil {
-			log.Errorf("Unable to activate deployment: %s", err.Error())
+			log.Errorf(
+				"Unable to activate deployment: %s",
+				err.Error(),
+			)
 		}
 
 		log.Infof("Deployment %d activated successfully", index)
