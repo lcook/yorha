@@ -1,4 +1,4 @@
-.PHONY: qemu-installer-run
+.PHONY: installer-run
 
 QEMU_MEMORY = 4096
 QEMU_DISK_SIZE = 50G
@@ -12,5 +12,5 @@ QEMU_FLAGS = -enable-kvm -m $(QEMU_MEMORY) \
 $(QEMU_DISK_IMAGE):
 	qemu-img create -f qcow2 $@ $(QEMU_DISK_SIZE)
 
-qemu-installer-run: $(QEMU_DISK_IMAGE)
+installer-run: $(QEMU_DISK_IMAGE)
 	qemu-system-x86_64 $(QEMU_FLAGS)

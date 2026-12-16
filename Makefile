@@ -64,6 +64,6 @@ help:
 	@echo "update-dots        | Merge latest dotfiles submodule"
 	@echo "lint               | Perform linting on codebase with golangci-lint"
 	@echo "installer          | Build bootable installer ISO"
-	@echo "qemu-installer-run | Create disk and launch QEMU with installer ISO"
+	@echo "installer-run      | Create disk and launch QEMU with installer ISO"
 	@echo "clean              | Remove build artifacts and generated files"
 	@echo "help               | Show this help message"
