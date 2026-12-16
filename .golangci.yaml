@@ -1,0 +1,72 @@
+version: "2"
+run:
+  go: "1.27"
+  tests: false
+linters:
+  disable:
+    - errcheck
+  enable:
+    #- revive
+    - bodyclose
+    - copyloopvar
+    - dupl
+    - dupword
+    - embeddedstructfieldcheck
+    - exhaustive
+    - exptostd
+    - funcorder
+    - gochecknoglobals
+    - goconst
+    - gocritic
+    - godot
+    #- godox
+    - goheader
+    - goprintffuncname
+    - gosec
+    - gosmopolitan
+    - govet
+    - grouper
+    - iface
+    - intrange
+    - iotamixing
+    - lll
+    - makezero
+    - mirror
+    - misspell
+    - modernize
+    - nolintlint
+    - prealloc
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+    - whitespace
+    - wsl_v5
+  settings:
+    goheader:
+      template: |-
+        SPDX-License-Identifier: BSD-2-Clause
+
+        Copyright (c) Lewis Cook <hi@lcook.net>
+    grouper:
+      const-require-single-const: true
+      type-require-single-type: true
+      var-require-single-var: true
+    lll:
+      line-width-length: 70
+    wsl_v5:
+      allow-first-in-block: true
+  exclusions:
+    generated: lax
+    presets:
+      - common-false-positives
+formatters:
+  enable:
+    - gofumpt
+    - golines
+  settings:
+    generated: lax
+    golines:
+      max-len: 70
