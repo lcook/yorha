@@ -44,10 +44,9 @@ func (d Deployment) Created() string {
 	)
 
 	if val, ok := release["VERSION_ID"]; ok {
-		version, err := time.ParseInLocation(
+		version, err := time.Parse(
 			"20060102.1504",
 			strings.Split(val, "-")[0],
-			time.Local,
 		)
 		if err != nil {
 			return created

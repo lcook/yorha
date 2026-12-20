@@ -435,7 +435,7 @@ func (m *Manager) PrintDeployments() {
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(
 		writer,
-		"\tIMAGE\tDEPLOYMENT\tVERSION\tCREATED\tSTATUS",
+		"\tIMAGE\tDEPLOYMENT\tVERSION\tBUILT\tSTATUS",
 	)
 
 	for _, deployment := range deployments {

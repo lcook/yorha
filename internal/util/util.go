@@ -22,7 +22,7 @@ func GenerateContainerfile(
 	funcs := template.FuncMap{
 		"ServiceCommands": ServiceCommands,
 		"Packages":        Packages,
-		"Date":            time.Now,
+		"Date":            func() time.Time { return time.Now().UTC() },
 	}
 
 	return template.Must(template.New("t").Funcs(funcs).Parse(container.Template)).

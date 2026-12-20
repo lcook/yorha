@@ -165,11 +165,11 @@ List available OSTree deployments and their corresponding container image:
 
 ```console
 # yorha list
-    IMAGE                                    CHECKSUM     VERSION        CREATED      STATUS
- 0  ghcr.io/lcook/yorha/archlinux-nvidia     4982b32d08f  20260606.1541  6 days ago   booted
- 1  ghcr.io/lcook/yorha/archlinux-nvidia     37817ccfade  20260605.2059  6 days ago   rollback
- 2  ghcr.io/lcook/yorha/archlinux-nvidia     d987ec7898f  20260530.2338  12 days ago
- 3  ghcr.io/lcook/yorha/archlinux-nvidia     c4a44acf5db  20260528.0629  15 days ago
+    IMAGE                                 DEPLOYMENT   VERSION                BUILT        STATUS
+ 0  localhost/archlinux-nvidia            b6c9595b0e1  20261208.0923          11 days ago  booted
+ 1  ghcr.io/lcook/yorha/archlinux-nvidia  8749f795094  20261214.1919-7a5a98e  5 days ago   rollback
+ 2  ghcr.io/lcook/yorha/archlinux-nvidia  825bf514b8c  20261202.1450-f73d12a  17 days ago
+ 3  ghcr.io/lcook/yorha/archlinux-nvidia  a7803b291a3  20261128.0157-b6290d1  21 days ago
 ```
 
 > [!NOTE]
@@ -182,13 +182,13 @@ Switch the active OSTree deployment:
 
 ```console
 # yorha switch
-    IMAGE                                    CHECKSUM     VERSION        CREATED      STATUS
- 0  ghcr.io/lcook/yorha/archlinux-nvidia     4982b32d08f  20260606.1541  6 days ago   booted
- 1  ghcr.io/lcook/yorha/archlinux-nvidia     37817ccfade  20260605.2059  6 days ago   rollback
- 2  ghcr.io/lcook/yorha/archlinux-nvidia     d987ec7898f  20260530.2338  12 days ago
- 3  ghcr.io/lcook/yorha/archlinux-nvidia     c4a44acf5db  20260528.0629  15 days ago
+    IMAGE                                 DEPLOYMENT   VERSION                BUILT        STATUS
+ 0  localhost/archlinux-nvidia            b6c9595b0e1  20261208.0923          11 days ago  booted
+ 1  ghcr.io/lcook/yorha/archlinux-nvidia  8749f795094  20261214.1919-7a5a98e  5 days ago   rollback
+ 2  ghcr.io/lcook/yorha/archlinux-nvidia  825bf514b8c  20261202.1450-f73d12a  17 days ago
+ 3  ghcr.io/lcook/yorha/archlinux-nvidia  a7803b291a3  20261128.0157-b6290d1  21 days ago
 
-* Select deployment index [0-3]:
+Select deployment [0-3]:
 ```
 
 ### Images
