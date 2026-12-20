@@ -7,64 +7,71 @@ package logger
 import (
 	"bufio"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"strings"
+)
 
-	"github.com/fatih/color"
+const (
+	colorReset  = "\033[0m"
+	colorYellow = "\033[33m"
 )
 
 type Logger struct {
-	prefix         string
-	stdout, stderr io.Writer
+	dry bool
 }
 
-var logger *Logger
+func New(d bool) *Logger {
+	return &Logger{dry: d}
+}
 
-func init() {
-	logger = &Logger{
-		prefix: "⬢",
-		stdout: os.Stdout,
-		stderr: os.Stderr,
+func (l *Logger) Dryrun() bool { return l.dry }
+
+func (l *Logger) Print(msg string) { l.log(msg) }
+
+func (l *Logger) Printf(
+	format string,
+	args ...any,
+) {
+	l.log(fmt.Sprintf(format, args...))
+}
+
+func (l *Logger) Run(desc string, cmd []string) error {
+	if desc != "" {
+		fmt.Fprintln(os.Stdout, desc)
 	}
+
+	fmt.Fprintf(
+		os.Stdout,
+		" %s%s%s\n",
+		colorYellow,
+		strings.Join(cmd, " "),
+		colorReset,
+	)
+
+	if l.dry {
+		return nil
+	}
+
+	//nolint:gosec
+	execution := exec.Command(cmd[0], cmd[1:]...)
+
+	out, err := execution.CombinedOutput()
+	fmt.Fprint(os.Stdout, string(out))
+
+	return err
 }
 
-func Info(msg string) {
-	fmt.Fprintf(
-		logger.stdout,
-		"%s %s\n",
-		color.New(color.FgGreen).Sprint(logger.prefix),
-		msg,
-	)
+func (l *Logger) Runf(
+	cmd []string,
+	format string,
+	args ...any,
+) error {
+	return l.Run(fmt.Sprintf(format, args...), cmd)
 }
 
-func Warn(msg string) {
-	fmt.Fprintf(
-		logger.stdout,
-		"%s %s\n",
-		color.New(color.FgYellow).Sprint(logger.prefix),
-		msg,
-	)
-}
-
-func Error(msg string) {
-	fmt.Fprintf(
-		logger.stderr,
-		"%s %s\n",
-		color.New(color.FgRed).Sprint(logger.prefix),
-		msg,
-	)
-	os.Exit(1)
-}
-
-func Input(msg string) string {
-	fmt.Fprintf(
-		logger.stdout,
-		"%s %s",
-		color.New(color.FgBlue).Sprint(logger.prefix),
-		msg,
-	)
+func (l *Logger) Input(prompt string) string {
+	fmt.Fprintf(os.Stdout, "%s ", prompt)
 
 	input := bufio.NewScanner(os.Stdin)
 	input.Scan()
@@ -72,67 +79,21 @@ func Input(msg string) string {
 	return input.Text()
 }
 
-func Run(desc string, cmd []string, dryrun bool) error {
-	if desc != "" {
-		if dryrun {
-			Info("[DRY] " + desc)
-		} else {
-			Info(desc)
-		}
-	}
-
-	fmt.Fprintf(
-		logger.stdout,
-		"%s\n",
-		color.New(color.FgYellow).Sprint(" "+strings.Join(cmd, " ")),
-	)
-
-	if !dryrun {
-		//nolint:gosec
-		execution := exec.Command(cmd[0], cmd[1:]...)
-
-		out, err := execution.CombinedOutput()
-		fmt.Fprint(logger.stdout, string(out))
-
-		return err
-	}
-
-	return nil
+func (l *Logger) Inputf(prompt string, args ...any) string {
+	return l.Input(fmt.Sprintf(prompt, args...))
 }
 
-func Infof(
-	format string,
-	args ...any,
+func (l *Logger) Error(msg string) {
+	fmt.Fprintf(os.Stderr, "%s\n", msg)
+	os.Exit(1)
+}
+
+func (l *Logger) Errorf(format string, args ...any) {
+	l.Error(fmt.Sprintf(format, args...))
+}
+
+func (l *Logger) log(
+	msg string,
 ) {
-	Info(fmt.Sprintf(format, args...))
-}
-
-func Warnf(
-	format string,
-	args ...any,
-) {
-	Warn(fmt.Sprintf(format, args...))
-}
-
-func Errorf(
-	format string,
-	args ...any,
-) {
-	Error(fmt.Sprintf(format, args...))
-}
-
-func Inputf(
-	format string,
-	args ...any,
-) string {
-	return Input(fmt.Sprintf(format, args...))
-}
-
-func Runf(
-	cmd []string,
-	dryrun bool,
-	format string,
-	args ...any,
-) error {
-	return Run(fmt.Sprintf(format, args...), cmd, dryrun)
+	fmt.Fprintf(os.Stdout, "%s\n", msg)
 }

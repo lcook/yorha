@@ -9,7 +9,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	log "github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/ostree"
 )
 
@@ -35,7 +34,7 @@ var (
 			ostreeConfig.SysTree = "/var/tmp/rootfs"
 			ostreeConfig.ForceUpdate = force
 
-			otree := ostree.New(ostreeConfig)
+			otree := ostree.New(ostreeConfig, false)
 			if image == "" {
 				deployments, err := otree.GetDeployments()
 				if err != nil {
@@ -47,7 +46,7 @@ var (
 						release := deployment.OSRelease()
 
 						if val, ok := release["IMAGE"]; ok {
-							log.Infof(
+							log.Printf(
 								"Detected booted OSTree environment with active image: %s",
 								val,
 							)
@@ -65,7 +64,7 @@ var (
 			otree.CreateLayout()
 			otree.DeployImage()
 
-			log.Info(
+			log.Print(
 				"Update completed successfully. Reboot to activate the new deployment",
 			)
 		},

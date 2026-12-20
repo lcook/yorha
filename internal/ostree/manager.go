@@ -15,36 +15,42 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/fatih/color"
-
 	"github.com/lcook/yorha/internal/device"
 	"github.com/lcook/yorha/internal/images"
-	log "github.com/lcook/yorha/internal/logger"
+	"github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/podman"
 	"github.com/lcook/yorha/internal/util"
 )
 
-type Manager struct{ Config }
+type Manager struct {
+	Config
+	*logger.Logger
+}
 
-func New(config Config) *Manager { return &Manager{config} }
+func New(
+	config Config,
+	dry bool,
+) *Manager {
+	return &Manager{config, logger.New(dry)}
+}
 
 func (m *Manager) CreateRootFilesystem() {
 	context := podman.RootfullContext
-	if m.Dryrun {
+	if m.Dryrun() {
 		context = podman.RootlessContext
 	}
 
 	podman, err := podman.NewClient(context)
 	if err != nil {
-		log.Error(err.Error())
+		m.Error(err.Error())
 	}
 
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		if _, err := os.Stat(m.SysTree); err == nil {
-			log.Info("Removing previous staging environment")
+			m.Print("Removing previous staging environment")
 
 			if err := os.RemoveAll(m.SysTree); err != nil {
-				log.Error(err.Error())
+				m.Error(err.Error())
 			}
 		}
 	}
@@ -67,7 +73,7 @@ func (m *Manager) CreateRootFilesystem() {
 
 		if dev != device.DeviceUnknown {
 			image := images.Images[dev]
-			log.Infof(
+			m.Printf(
 				"Automatically detected %s graphics device, defaulting to %s",
 				device.ToStr(dev),
 				image.Name,
@@ -81,28 +87,26 @@ func (m *Manager) CreateRootFilesystem() {
 			}
 		}
 
-		fmt.Println()
+		m.Print("")
 
 		for {
 			for idx, dev := range deviceOrdered {
 				image := images.Images[dev]
-				fmt.Printf(
-					"[%d] %s - %s\n",
+				m.Printf(
+					"[%d] | %s - %s",
 					idx,
-					color.CyanString(image.Name),
+					image.Name,
 					image.Description,
 				)
 			}
 
-			fmt.Printf(
-				"[%d] %s - %s\n\n",
+			m.Printf(
+				"[%d] | Custom image - Provide your own custom container image\n",
 				len(deviceOrdered),
-				color.MagentaString("Custom image"),
-				"Provide your own custom container image",
 			)
 
-			input := log.Inputf(
-				"Select container image [%d]: ",
+			input := m.Inputf(
+				"Select container image [%d]:",
 				selected,
 			)
 
@@ -116,7 +120,7 @@ func (m *Manager) CreateRootFilesystem() {
 			}
 
 			if index == len(deviceOrdered) {
-				image = log.Input("Enter image location: ")
+				image = m.Input("Enter image location:")
 				if image == "" {
 					continue
 				}
@@ -134,114 +138,114 @@ func (m *Manager) CreateRootFilesystem() {
 	}
 
 	if !podman.HasLocalImage(image) {
-		log.Info("Image not found locally, pulling from registry")
+		m.Print("Image not found locally, pulling from registry")
 
-		if !m.Dryrun {
+		if !m.Dryrun() {
 			if err := podman.PullImage(image); err != nil {
-				log.Errorf(
-					"Failed to pull container image %s: %s",
+				m.Errorf(
+					"Failed to pull container image %s: %v",
 					image,
-					err.Error(),
+					err,
 				)
 			}
 		}
 	} else if !local && !m.ForceUpdate {
-		log.Info("Checking for updates")
+		m.Print("Checking for updates")
 
-		if !m.Dryrun {
+		if !m.Dryrun() {
 			inspect, err := podman.GetImage(image)
 			if err != nil {
-				log.Error(err.Error())
+				m.Error(err.Error())
 			}
 
 			remote, err := podman.GetRemoteImage("//" + image)
 			if err != nil {
-				log.Error(err.Error())
+				m.Error(err.Error())
 			}
 
 			if inspect.ID == strings.TrimPrefix(
 				remote.Digest.String(),
 				"sha256:",
 			) {
-				log.Errorf(
+				m.Errorf(
 					"Current image is up to date (%s)",
 					inspect.ID[0:11],
 				)
 			}
 
-			log.Infof(
+			m.Printf(
 				"Newer version available (local: %s -> remote: %s)",
 				inspect.ID[0:11],
 				strings.TrimPrefix(remote.Digest.String(), "sha256:")[0:11],
 			)
 
 			if err := podman.PullImage(image); err != nil {
-				log.Errorf(
-					"Failed to pull update: %s",
-					err.Error(),
+				m.Errorf(
+					"Failed to pull update: %v",
+					err,
 				)
 			}
 
 			if err := podman.RemoveLocalImage(
 				inspect.ID,
 			); err != nil {
-				log.Errorf(
-					"Failed to remove previous image (%s): %s",
+				m.Errorf(
+					"Failed to remove previous image (%s): %v",
 					inspect.ID[0:11],
-					err.Error(),
+					err,
 				)
 			}
 
-			log.Infof(
+			m.Printf(
 				"Cleaned up previous revision (%s)",
 				inspect.ID[0:11],
 			)
 		}
 	}
 
-	log.Info("Initializing staging environment")
+	m.Print("Initializing staging environment")
 
 	var handle *os.File
 
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		//nolint:gosec
 		if err := os.MkdirAll(m.SysTree, 0o755); err != nil {
-			log.Error(err.Error())
+			m.Error(err.Error())
 		}
 
 		handle, err = util.GetFileDescriptor(output)
 		if err != nil {
-			log.Error(err.Error())
+			m.Error(err.Error())
 		}
 	}
 
-	log.Info("Exporting image to staging directory")
+	m.Print("Exporting image to staging directory")
 
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		if err := podman.ExportContainer(image, handle); err != nil {
-			log.Error(err.Error())
+			m.Error(err.Error())
 		}
 	}
 
-	_ = log.Run("Extracting container root filesystem", []string{
+	_ = m.Run("Extracting container root filesystem", []string{
 		"tar",
 		"xf",
 		output,
 		"-C",
 		m.SysTree,
-	}, m.Dryrun)
+	})
 
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		if _, err := os.Stat(output); err == nil {
 			if err := os.RemoveAll(output); err != nil {
-				log.Error(err.Error())
+				m.Error(err.Error())
 			}
 		}
 	}
 }
 
 func (m *Manager) CreateLayout() {
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		_, _ = os.Create(m.SysTree + "/etc/machine-id")
 		_ = os.Rename(m.SysTree+"/etc", m.SysTree+"/usr/etc")
 
@@ -277,14 +281,10 @@ func (m *Manager) CreateLayout() {
 		_ = os.Symlink("/var/usrlocal", m.SysTree+"/usr/local")
 	}
 
-	log.Infof(
-		"Created OSTree filesystem layout at %s",
-		m.SysTree,
-	)
+	m.Printf("Created OSTree filesystem layout at %s", m.SysTree)
+	m.Print("Writing systemd-tmpfiles(8) configuration")
 
-	log.Info("Writing systemd-tmpfiles(8) configuration")
-
-	if !m.Dryrun {
+	if !m.Dryrun() {
 		//nolint:gosec
 		_ = os.WriteFile(
 			m.SysTree+"/usr/lib/tmpfiles.d/ostree-0-integration.conf",
@@ -338,42 +338,57 @@ d /run/media 0755 root `),
 		for _, m := range matches {
 			_ = os.RemoveAll(m)
 		}
+
+		// The podman service at this point needs to be
+		// stopped so that we can export the container storage
+		// directories, otherwise block devices will be included
+
+		/*
+			err := os.MkdirAll(m.SysTree+"/var/lib", 0o755)
+			if err != nil {
+				log.Error("COULD NOT MKDIR!!: " + err.Error())
+			}
+
+			err = os.Rename(
+				m.SysSetup+"/container-tmp",
+				m.SysTree+"/var/lib/containers",
+			)
+			if err != nil {
+				log.Error("COULD NOT RENAME!!: " + err.Error())
+			}
+
+			os.Remove(m.SysTree + "/var/lib/containers/overlay/backingFsBlockDev")*/
 	}
 
-	_ = log.Run(
+	_ = m.Run(
 		"",
 		[]string{"chmod u-s", m.SysTree + "/usr/bin/newuidmap"},
-		m.Dryrun,
 	)
-	_ = log.Run(
+	_ = m.Run(
 		"",
 		[]string{"chmod u-s", m.SysTree + "/usr/bin/newgidmap"},
-		m.Dryrun,
 	)
-
-	_ = log.Run(
+	_ = m.Run(
 		"Restoring user namespace capability on newuidmap",
 		[]string{
 			"setcap",
 			"cap_setuid+eip",
 			m.SysTree + "/usr/bin/newuidmap",
 		},
-		m.Dryrun,
 	)
 
-	_ = log.Run(
+	_ = m.Run(
 		"Restoring group namespace capability on newgidmap",
 		[]string{
 			"setcap",
 			"cap_setgid+eip",
 			m.SysTree + "/usr/bin/newgidmap",
 		},
-		m.Dryrun,
 	)
 }
 
 func (m *Manager) DeployImage() {
-	_ = log.Runf(
+	_ = m.Runf(
 		[]string{
 			"ostree",
 			"commit",
@@ -381,7 +396,6 @@ func (m *Manager) DeployImage() {
 			"--branch=" + DefaultBranch,
 			"--tree=dir=" + m.SysTree,
 		},
-		m.Dryrun,
 		"Committing root filesystem to OSTree branch %s",
 		DefaultBranch,
 	)
@@ -415,21 +429,21 @@ func (m *Manager) DeployImage() {
 	cmd = append(cmd, "--retain")
 	cmd = append(cmd, DefaultBranch)
 
-	_ = log.Run("Deploying OSTree revision", cmd, m.Dryrun)
+	_ = m.Run("Deploying OSTree revision", cmd)
 
 	if Environment() {
-		_ = log.Run("Updating boot configuration", []string{
+		_ = m.Run("Updating boot configuration", []string{
 			"grub-mkconfig",
 			"-o",
 			"/boot/efi/EFI/grub/grub.cfg",
-		}, m.Dryrun)
+		})
 	}
 }
 
 func (m *Manager) PrintDeployments() {
 	deployments, err := m.GetDeployments()
 	if err != nil {
-		log.Error(err.Error())
+		m.Error(err.Error())
 	}
 
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)

@@ -11,12 +11,11 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	log "github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/ostree"
 )
 
 func (i *Installer) InstallBootloader() {
-	_ = log.Run(
+	_ = i.Manager.Run(
 		"Installing GRUB bootloader",
 		[]string{
 			"grub-install",
@@ -33,12 +32,11 @@ func (i *Installer) InstallBootloader() {
 			"--bootloader-id=" + ostree.DefaultStateroot,
 			i.Partitions.Boot,
 		},
-		i.Manager.Dryrun,
 	)
 
 	syspath := "checksum"
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		deployments, _ := i.Manager.GetDeployments()
 
 		syspath = fmt.Sprintf(
@@ -53,7 +51,7 @@ func (i *Installer) InstallBootloader() {
 		filepath.Join(syspath, "boot", "*"),
 	)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		for _, m := range matches {
 			_ = os.RemoveAll(m)
 		}
@@ -65,9 +63,9 @@ func (i *Installer) InstallBootloader() {
 			uintptr(unix.MS_BIND|unix.MS_REC),
 			"",
 		); err != nil {
-			log.Errorf(
-				"Failed to bind-mount boot directory for GRUB installation: %s",
-				err.Error(),
+			i.Manager.Errorf(
+				"Failed to bind-mount boot directory for GRUB installation: %v",
+				err,
 			)
 		}
 
@@ -81,9 +79,9 @@ func (i *Installer) InstallBootloader() {
 			uintptr(unix.MS_BIND|unix.MS_REC),
 			"",
 		); err != nil {
-			log.Errorf(
-				"Failed to bind-mount OSTree directory for GRUB installation: %s",
-				err.Error(),
+			i.Manager.Errorf(
+				"Failed to bind-mount OSTree directory for GRUB installation: %v",
+				err,
 			)
 		}
 
@@ -95,16 +93,16 @@ func (i *Installer) InstallBootloader() {
 				uintptr(unix.MS_BIND),
 				"",
 			); err != nil {
-				log.Errorf(
-					"Failed to bind-mount %s into GRUB installation chroot: %s",
+				i.Manager.Errorf(
+					"Failed to bind-mount %s into GRUB installation chroot: %v",
 					dev,
-					err.Error(),
+					err,
 				)
 			}
 		}
 	}
 
-	_ = log.Run(
+	_ = i.Manager.Run(
 		"Generating GRUB boot configuration",
 		[]string{
 			"chroot",
@@ -113,10 +111,9 @@ func (i *Installer) InstallBootloader() {
 			"-c",
 			"grub-mkconfig -o /boot/efi/EFI/grub/grub.cfg",
 		},
-		i.Manager.Dryrun,
 	)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		_ = os.RemoveAll(i.Manager.SysSetup)
 	}
 }

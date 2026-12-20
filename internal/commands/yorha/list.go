@@ -14,7 +14,7 @@ var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List current OSTree deployments",
 	Run: func(cmd *cobra.Command, args []string) {
-		ostree.New(ostreeConfig).PrintDeployments()
+		ostree.New(ostreeConfig, false).PrintDeployments()
 	},
 }
 

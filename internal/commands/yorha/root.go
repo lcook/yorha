@@ -9,12 +9,14 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/ostree"
 )
 
 var (
 	image        string
 	output       string
+	log          = logger.New(false)
 	ostreeConfig = ostree.Config{SysRoot: "/"}
 )
 

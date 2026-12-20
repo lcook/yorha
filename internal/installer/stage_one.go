@@ -7,19 +7,16 @@ package installer
 import (
 	"fmt"
 	"strings"
-
-	log "github.com/lcook/yorha/internal/logger"
 )
 
 func (i *Installer) WipeDisk() {
-	err := log.Runf(
+	err := i.Manager.Runf(
 		[]string{"wipefs", "-a", i.Target.Path},
-		i.Manager.Dryrun,
 		"Preparing storage device (%s)",
 		i.Target.Path,
 	)
 	if err != nil {
-		log.Errorf("Failed to wipe disk: %s", err.Error())
+		i.Manager.Errorf("Failed to wipe disk: %v", err)
 	}
 }
 
@@ -45,23 +42,22 @@ func (i *Installer) CreateLayout() {
 		i.Partitions.RootSize,
 	)
 
-	err := log.Runf(
+	err := i.Manager.Runf(
 		strings.Fields(command.String()),
-		i.Manager.Dryrun,
 		"Creating partition layout (%s): boot (500MiB) | root (%dGiB) | var (remaining space)",
 		i.Target.Path,
 		i.Partitions.RootSize,
 	)
 	if err != nil {
-		log.Errorf(
-			"Failed to create partition layout: %s",
-			err.Error(),
+		i.Manager.Errorf(
+			"Failed to create partition layout: %v",
+			err,
 		)
 	}
 }
 
 func (i *Installer) CreateFormat() {
-	err := log.Runf(
+	err := i.Manager.Runf(
 		[]string{
 			"mkfs.vfat",
 			"-n",
@@ -70,15 +66,17 @@ func (i *Installer) CreateFormat() {
 			"32",
 			i.Partitions.Boot,
 		},
-		i.Manager.Dryrun,
 		"Formatting boot partition (%s)",
 		i.Partitions.Boot,
 	)
 	if err != nil {
-		log.Errorf("Failed to format boot partition: %s", err.Error())
+		i.Manager.Errorf(
+			"Failed to format boot partition: %v",
+			err,
+		)
 	}
 
-	err = log.Runf(
+	err = i.Manager.Runf(
 		[]string{
 			"mkfs.xfs",
 			"-L",
@@ -88,15 +86,17 @@ func (i *Installer) CreateFormat() {
 			"-n",
 			"ftype=1",
 		},
-		i.Manager.Dryrun,
 		"Formatting root partition (%s)",
 		i.Partitions.Root,
 	)
 	if err != nil {
-		log.Errorf("Failed to format root partition: %s", err.Error())
+		i.Manager.Errorf(
+			"Failed to format root partition: %v",
+			err,
+		)
 	}
 
-	err = log.Runf(
+	err = i.Manager.Runf(
 		[]string{
 			"mkfs.xfs",
 			"-L",
@@ -106,11 +106,13 @@ func (i *Installer) CreateFormat() {
 			"-n",
 			"ftype=1",
 		},
-		i.Manager.Dryrun,
 		"Formatting var partition (%s)",
 		i.Partitions.Var,
 	)
 	if err != nil {
-		log.Errorf("Failed to format var partition: %s", err.Error())
+		i.Manager.Errorf(
+			"Failed to format var partition: %v",
+			err,
+		)
 	}
 }

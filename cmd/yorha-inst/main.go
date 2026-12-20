@@ -16,22 +16,23 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/fatih/color"
 	"golang.org/x/sys/unix"
 
 	"github.com/lcook/yorha/internal/disk"
 	"github.com/lcook/yorha/internal/installer"
-	log "github.com/lcook/yorha/internal/logger"
+	"github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/version"
 )
 
 func main() {
-	dryrun := flag.Bool("d", false, "Enable dryrun operations")
+	var (
+		dryrun = flag.Bool("d", false, "Enable dryrun operations")
+		log    = logger.New(false)
+	)
 
 	flag.Parse()
 
-	color.Yellow(`yorha installer (ver:%s)`, version.Build)
-	fmt.Println()
+	log.Printf("yorha installer (ver:%s)\n", version.Build)
 
 	if !*dryrun {
 		for _, dep := range []string{
@@ -50,22 +51,23 @@ func main() {
 			}
 		}
 	} else {
-		color.Blue(
-			"Running operations in dry-mode, no changes will be made",
+		log.Printf(
+			"%sRunning operations in dry-mode, no changes will be committed to disk%s\n",
+			"\033[1m",
+			"\033[0m",
 		)
-		fmt.Println()
 	}
 
 	disks, err := disk.GetDisks()
 	if err != nil {
-		log.Errorf(
-			"Unable to enumerate storage devices: %s",
-			err.Error(),
+		log.Printf(
+			"Unable to enumerate storage devices: %v",
+			err,
 		)
 	}
 
 	if len(disks) == 0 {
-		log.Error("No compatible storage devices detected")
+		log.Print("No compatible storage devices detected")
 	}
 
 	idx := max(slices.IndexFunc(
@@ -78,7 +80,7 @@ func main() {
 		size string
 	)
 
-	log.Info("Available storage devices:")
+	log.Print("Available storage devices:")
 
 	for _, disk := range disks {
 		fmt.Printf("  %s\n", disk)
@@ -86,7 +88,7 @@ func main() {
 
 	for {
 		selected := log.Inputf(
-			"Select target storage device ('?' for details) [%s]: ",
+			"Select target storage device ('?' for details) [%s]:",
 			disks[idx].Name,
 		)
 
@@ -111,35 +113,35 @@ func main() {
 			disks,
 			func(d disk.DiskEntry) bool { return d.Path == dev },
 		) {
-			log.Warnf("Device '%s' is not valid", dev)
+			log.Printf("Device '%s' is not valid", dev)
 
 			continue
 		}
 
 		selected = log.Inputf(
-			"Confirm selected disk '%s' [y/N] ",
+			"Confirm selected disk '%s' [y/N]",
 			dev,
 		)
 
 		answer := strings.ToLower(selected)
 		if answer == "" || (answer != "y" && answer != "yes") {
-			log.Warn("Device selection cancelled")
+			log.Print("Device selection cancelled")
 			continue
 		}
 
-		log.Warnf(
+		log.Printf(
 			"Warning: All data on '%s' will be permanently erased",
 			dev,
 		)
 
 		selected = log.Inputf(
-			"Continue with installation on '%s'? [y/N] ",
+			"Continue with installation on '%s'? [y/N]",
 			dev,
 		)
 
 		answer = strings.ToLower(selected)
 		if answer == "" || (answer != "y" && answer != "yes") {
-			log.Warn("Installation cancelled")
+			log.Print("Installation cancelled")
 
 			continue
 		}
@@ -162,7 +164,7 @@ func main() {
 		)
 
 		selected = log.Input(
-			"Specify root partition size in GiB [30]: ",
+			"Specify root partition size in GiB [30]:",
 		)
 
 		size = strings.TrimPrefix(
@@ -176,7 +178,7 @@ func main() {
 
 		rootsize, err := strconv.Atoi(size)
 		if err != nil {
-			log.Errorf("Invalid root partition size: %s", err.Error())
+			log.Errorf("Invalid root partition size: %v", err)
 		}
 
 		partitions.RootSize = rootsize
@@ -197,15 +199,14 @@ func main() {
 
 		switch <-sc {
 		case os.Interrupt, syscall.SIGINT, syscall.SIGTERM:
-			fmt.Println()
-			log.Warn("Installation aborted: exiting installer")
+			log.Printf("\nInstallation aborted: exiting installer")
 
 			if !*dryrun {
 				if err := unix.Unmount(
 					inst.Manager.SysRoot,
 					unix.MNT_DETACH,
 				); err == nil {
-					log.Infof(
+					log.Printf(
 						"Unmounted sysroot directory: %s",
 						inst.Manager.SysRoot,
 					)
@@ -218,7 +219,7 @@ func main() {
 
 	inst.Run()
 
-	log.Info(
+	log.Print(
 		"Installation completed successfully. Reboot with: systemctl reboot",
 	)
 }

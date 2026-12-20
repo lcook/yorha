@@ -12,7 +12,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/lcook/yorha/internal/config"
-	log "github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/podman"
 )
 

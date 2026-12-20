@@ -11,32 +11,30 @@ import (
 	"regexp"
 
 	"golang.org/x/sys/unix"
-
-	log "github.com/lcook/yorha/internal/logger"
 )
 
 func (i *Installer) CreateMounts() {
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		if _, err := os.Stat(i.Manager.SysRoot); err != nil {
 			//nolint:gosec
 			if err := os.MkdirAll(
 				i.Manager.SysRoot,
 				0o755,
 			); err != nil {
-				log.Errorf(
-					"Failed to create sysroot mount directory: %s",
-					err.Error(),
+				i.Manager.Errorf(
+					"Failed to create sysroot mount directory: %v",
+					err,
 				)
 			}
 
-			log.Infof(
+			i.Manager.Printf(
 				"Creating missing sysroot mount directory at %s",
 				i.Manager.SysRoot,
 			)
 		}
 	}
 
-	log.Infof(
+	i.Manager.Printf(
 		"Mounting root partition %s at %s",
 		i.Partitions.Root,
 		i.Manager.SysRoot,
@@ -44,7 +42,7 @@ func (i *Installer) CreateMounts() {
 
 	efiDir := fmt.Sprintf("%s/boot/efi", i.Manager.SysRoot)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		if err := unix.Mount(
 			i.Partitions.Root,
 			i.Manager.SysRoot,
@@ -52,35 +50,35 @@ func (i *Installer) CreateMounts() {
 			0,
 			"",
 		); err != nil {
-			log.Errorf(
-				"Failed to mount root partition at sysroot: %s",
-				err.Error(),
+			i.Manager.Errorf(
+				"Failed to mount root partition at sysroot: %v",
+				err,
 			)
 		}
 
 		if _, err := os.Stat(efiDir); err != nil {
 			//nolint:gosec
 			if err := os.MkdirAll(efiDir, 0o755); err != nil {
-				log.Errorf(
-					"Failed to create EFI system partition mount point: %s",
-					err.Error(),
+				i.Manager.Errorf(
+					"Failed to create EFI system partition mount point: %v",
+					err,
 				)
 			}
 
-			log.Infof(
+			i.Manager.Printf(
 				"Creating missing EFI system partition mount point at %s",
 				efiDir,
 			)
 		}
 	}
 
-	log.Infof(
+	i.Manager.Printf(
 		"Mounting boot partition %s at %s",
 		i.Partitions.Boot,
 		efiDir,
 	)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		if err := unix.Mount(
 			i.Partitions.Boot,
 			efiDir,
@@ -88,9 +86,9 @@ func (i *Installer) CreateMounts() {
 			uintptr(0),
 			"",
 		); err != nil {
-			log.Errorf(
-				"Unable to mount boot partition: %s",
-				err.Error(),
+			i.Manager.Errorf(
+				"Unable to mount boot partition: %v",
+				err,
 			)
 		}
 	}
@@ -98,7 +96,7 @@ func (i *Installer) CreateMounts() {
 
 func (i *Installer) CreateRepository() {
 	//nolint:goconst
-	_ = log.Run(
+	_ = i.Manager.Run(
 		"Initializing OSTree filesystem layout",
 		[]string{
 			"ostree",
@@ -108,25 +106,30 @@ func (i *Installer) CreateRepository() {
 			"--modern",
 			"/mnt",
 		},
-		i.Manager.Dryrun,
 	)
 
-	_ = log.Run("Initializing OSTree stateroot", []string{
-		"ostree",
-		"admin",
-		"stateroot-init",
-		"--sysroot=/mnt",
-		"yorha",
-	}, i.Manager.Dryrun)
+	_ = i.Manager.Run(
+		"Initializing OSTree stateroot",
+		[]string{
+			"ostree",
+			"admin",
+			"stateroot-init",
+			"--sysroot=/mnt",
+			"yorha",
+		},
+	)
 
-	_ = log.Run("Initializing bare OSTree repository", []string{
-		"ostree",
-		"init",
-		"--repo=/mnt/ostree/repo",
-		"--mode=bare",
-	}, i.Manager.Dryrun)
+	_ = i.Manager.Run(
+		"Initializing bare OSTree repository",
+		[]string{
+			"ostree",
+			"init",
+			"--repo=/mnt/ostree/repo",
+			"--mode=bare",
+		},
+	)
 
-	_ = log.Run(
+	_ = i.Manager.Run(
 		"Enabling relative boot paths for BLS entries",
 		[]string{
 			"ostree",
@@ -136,7 +139,6 @@ func (i *Installer) CreateRepository() {
 			"sysroot.bootprefix",
 			"true",
 		},
-		i.Manager.Dryrun,
 	)
 }
 
@@ -158,13 +160,13 @@ func (i *Installer) PatchStorage() {
 		err     error
 	)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		content, err = os.ReadFile(storage)
 		if err != nil {
-			log.Errorf(
-				"Failed to read container storage configuration %s: %s",
+			i.Manager.Errorf(
+				"Failed to read container storage configuration %s: %v",
 				storage,
-				err.Error(),
+				err,
 			)
 		}
 
@@ -176,22 +178,22 @@ func (i *Installer) PatchStorage() {
 		//nolint:gosec
 		err = os.WriteFile(storage, []byte(newContent), 0o644)
 		if err != nil {
-			log.Errorf(
-				"Failed to write storage configuration %s: %s",
+			i.Manager.Errorf(
+				"Failed to write storage configuration %s: %v",
 				storage,
-				err.Error(),
+				err,
 			)
 		}
 	}
 
-	log.Infof(
+	i.Manager.Printf(
 		"Configured image storage root to %s/container-storage",
 		i.Manager.SysSetup,
 	)
 
 	var newContent string
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		//nolint:gosec
 		_ = os.MkdirAll(
 			filepath.Join(i.Manager.SysSetup, "container-storage"),
@@ -200,10 +202,10 @@ func (i *Installer) PatchStorage() {
 
 		content, err = os.ReadFile(containers)
 		if err != nil {
-			log.Errorf(
-				"Failed to read containers configuration %s: %s",
+			i.Manager.Errorf(
+				"Failed to read containers configuration %s: %v",
 				containers,
-				err.Error(),
+				err,
 			)
 		}
 
@@ -218,20 +220,20 @@ func (i *Installer) PatchStorage() {
 		//nolint:gosec
 		err = os.WriteFile(containers, []byte(newContent), 0o644)
 		if err != nil {
-			log.Errorf(
-				"Failed to write containers configuration %s: %s",
+			i.Manager.Errorf(
+				"Failed to write containers configuration %s: %v",
 				containers,
-				err.Error(),
+				err,
 			)
 		}
 	}
 
-	log.Infof(
+	i.Manager.Printf(
 		"Configured temporary image staging directory to %s/container-tmp",
 		i.Manager.SysSetup,
 	)
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		//nolint:gosec
 		_ = os.MkdirAll(
 			filepath.Join(i.Manager.SysSetup, "container-tmp"),

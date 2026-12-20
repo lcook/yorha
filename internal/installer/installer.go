@@ -14,7 +14,6 @@ import (
 
 	"github.com/lcook/yorha/internal/disk"
 	"github.com/lcook/yorha/internal/images"
-	log "github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/ostree"
 )
 
@@ -47,8 +46,8 @@ func New(
 				SysTree:     "/mnt/setup/root",
 				Image:       images.DefaultImage,
 				Interactive: true,
-				Dryrun:      dryrun,
 			},
+			dryrun,
 		),
 		Partitions: partitions,
 	}
@@ -65,7 +64,7 @@ func (i *Installer) StageOne() {
 	i.CreateLayout()
 	i.CreateFormat()
 
-	log.Info("Phase one complete: Storage prepared")
+	i.Manager.Print("Phase one complete: Storage prepared")
 }
 
 func (i *Installer) StageTwo() {
@@ -76,7 +75,7 @@ func (i *Installer) StageTwo() {
 	i.Manager.CreateRootFilesystem()
 	i.Manager.CreateLayout()
 
-	log.Info(
+	i.Manager.Print(
 		"Phase two complete: OSTree repository setup and image staged",
 	)
 }
@@ -91,11 +90,14 @@ func (i *Installer) StageThree() {
 			i.Manager.SysRoot,
 			unix.MNT_DETACH,
 		); err != nil {
-			log.Errorf("Failed to unmount sysroot: %s", err.Error())
+			i.Manager.Errorf(
+				"Failed to unmount sysroot: %s",
+				err.Error(),
+			)
 		}
 	}
 
-	log.Info(
+	i.Manager.Print(
 		"Phase three complete: System deployed and bootloader configured",
 	)
 }

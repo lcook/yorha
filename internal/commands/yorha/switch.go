@@ -11,7 +11,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	log "github.com/lcook/yorha/internal/logger"
 	"github.com/lcook/yorha/internal/ostree"
 )
 
@@ -24,7 +23,7 @@ var switchCmd = &cobra.Command{
 		}
 	},
 	Run: func(cmd *cobra.Command, args []string) {
-		otree := ostree.New(ostreeConfig)
+		otree := ostree.New(ostreeConfig, false)
 
 		deployments, err := otree.GetDeployments()
 		if err != nil {
@@ -39,7 +38,7 @@ var switchCmd = &cobra.Command{
 		fmt.Println()
 
 		input := log.Inputf(
-			"Select deployment [0-%d]: ",
+			"Select deployment [0-%d]:",
 			len(deployments)-1,
 		)
 
@@ -68,7 +67,7 @@ var switchCmd = &cobra.Command{
 			)
 		}
 
-		log.Infof("Deployment %d activated successfully", index)
+		log.Printf("Deployment %d activated successfully", index)
 	},
 }
 
