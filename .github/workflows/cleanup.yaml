@@ -1,0 +1,27 @@
+name: Cleanup releases
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * SUN'
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Remove stale releases and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list \
+            --repo "$GH_REPO" \
+            --limit 100 \
+            --json tagName,publishedAt | \
+          jq -r 'sort_by(.publishedAt) | reverse | .[5:] | .[].tagName' | \
+          xargs -r -I {} gh release delete {} \
+            --repo "$GH_REPO" \
+            --yes \
+            --cleanup-tag
