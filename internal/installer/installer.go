@@ -5,11 +5,6 @@
 package installer
 
 import (
-	"fmt"
-	"os"
-	"strconv"
-	"strings"
-
 	"golang.org/x/sys/unix"
 
 	"github.com/lcook/yorha/internal/disk"
@@ -85,7 +80,7 @@ func (i *Installer) StageThree() {
 
 	i.InstallBootloader()
 
-	if !i.Manager.Dryrun {
+	if !i.Manager.Dryrun() {
 		if err := unix.Unmount(
 			i.Manager.SysRoot,
 			unix.MNT_DETACH,
